@@ -46,15 +46,25 @@ func correctText() string{
 	startPoint := 0
 
 	for x:=startPoint;x<len(textToFormat);x++{
+		//Handle Capitalizing
 		if textToFormat[x] == '(' && textToFormat[x+1] == 'c' && textToFormat[x+2] == 'a' &&  textToFormat[x+3] == 'p'{
 			if textToFormat[x+4] == ')' {
 				correctedText+=capitalizeFirstLetter(string(textToFormat[startPoint:x-1]))
 				startPoint = x+5
-				correctedText+=textToFormat[startPoint:]
 
 			} else if textToFormat[x+3] == ',' {
 				continue
+			} else {
+
 			}
+		}
+
+		if textToFormat[x] == '(' && textToFormat[x+1] == 'u' && textToFormat[x+2] == 'u' && textToFormat[x+3] == ')' {
+			// Handle Uppercasing
+		}
+
+		if textToFormat[x] == '(' && textToFormat[x+1] == 'l' && textToFormat[x+2] == 'o' && textToFormat[x+3] == 'w'  && textToFormat[x+4] == ')' {
+			// Handle Lowercasing
 		}
 
 	}
