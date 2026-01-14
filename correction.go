@@ -2,19 +2,20 @@ package main
 
 import (
 	"os"
-	"fmt"
+	"strings"
+	"regexp"
 )
 
 var textToFormat string
 
-func readFromCLI() string{
+func readFromCLI() string {
 	args := os.Args[1:]
 
 	//Check arguments length if 2
 	if len(args) <= 1 {
 		return "Too few arguments"
-	} 
-	if len(args) >=3 {
+	}
+	if len(args) >= 3 {
 		return "Too many arguments"
 	}
 
@@ -25,7 +26,7 @@ func readFromCLI() string{
 	}
 
 	///Read file
-	fileStat,err := file.Stat()
+	fileStat, err := file.Stat()
 	if err != nil {
 		return err.Error()
 	}
@@ -33,69 +34,118 @@ func readFromCLI() string{
 	fileContent := make([]byte, fileSize)
 	file.Read(fileContent)
 	file.Close()
-	
-	textToFormat= string(fileContent)
+
+	textToFormat = string(fileContent)
 
 	return textToFormat
 }
 
-func correctText() string{
-	
-	correctedText := ""
-	
-	startPoint := 0
+func correctText()  {
+	fields := strings.Fields(textToFormat)
+	catted :=""
+	lowExp := regexp.MustCompile(`^\(cap,\s*(\d+)\)$`)
+	for x:=0; x<len(fields)-1;x++ {
+		if fields[x+1] == "(cap)" {
+			catted += capitalizeFirstLetter(fields[x])+" "
+			x=x+1
+		} else if lowExp.MatchString(fields[x]){
+				catted += "-----------"
+				x=x+1
+		} else if fields[x+1] == "(up)"{
+			catted += toUpper(fields[x])
+			x=x+1
 
-	for x:=startPoint;x<len(textToFormat);x++{
-		//Handle Capitalizing
-		if textToFormat[x] == '(' && textToFormat[x+1] == 'c' && textToFormat[x+2] == 'a' &&  textToFormat[x+3] == 'p'{
-			if textToFormat[x+4] == ')' {
-				correctedText+=capitalizeFirstLetter(string(textToFormat[startPoint:x-1]))
-				startPoint = x+5
+		} else if fields[x+1] == "(low)"{
+			catted += toLower(fields[x])
+			x=x+1
 
-			} else if textToFormat[x+3] == ',' {
-				continue
-			} else {
+		} else if fields[x+1] == "(hex)"{
+			print(hexToDecimal(fields[x]))
 
-			}
+
+		} else if fields[x+1] == "(bin)"{
+			print(binaryToDecimal(fields[x]))
+			
+
+		}else {
+			catted += fields[x] +" "
 		}
-
-		if textToFormat[x] == '(' && textToFormat[x+1] == 'u' && textToFormat[x+2] == 'u' && textToFormat[x+3] == ')' {
-			// Handle Uppercasing
-		}
-
-		if textToFormat[x] == '(' && textToFormat[x+1] == 'l' && textToFormat[x+2] == 'o' && textToFormat[x+3] == 'w'  && textToFormat[x+4] == ')' {
-			// Handle Lowercasing
-		}
-
 	}
-	
-	
-	return correctedText
+	println(catted)
 }
 
 func capitalizeFirstLetter(word string) string {
 	firstLetter := word[0]
 	restOfWord := word[1:]
 
-	if firstLetter >= 97 && firstLetter <=122 {
+	if firstLetter >= 97 && firstLetter <= 122 {
 		firstLetter -= 32
 	}
 
-	return string(firstLetter)+restOfWord
-} 
+	return string(firstLetter) + restOfWord
+}
 
 func lowerFirstLetter(word string) string {
 	firstLetter := word[0]
 	restOfWord := word[1:]
 
-	if firstLetter >= 97 && firstLetter <=122 {
+	if firstLetter >= 97 && firstLetter <= 122 {
 		firstLetter -= 32
 	}
 
-	return string(firstLetter)+restOfWord
-} 
+	return string(firstLetter) + restOfWord
+}
+
+func toUpper(word string) string {
+	cappedWord :=""
+	for _,v := range word {
+		if v >= 97 && v <= 122 {
+		cappedWord+=string(v-32)
+	} else {
+		cappedWord+=string(v)
+	}
+	}
+
+	return cappedWord
+}
+
+func toLower(word string) string {
+	cappedWord :=""
+	for _,v := range word {
+		if v >= 97 && v <= 122 {
+		cappedWord+=string(v)
+	} else {
+		cappedWord+=string(v+32)
+	}
+	}
+
+	return cappedWord
+}
+
+func hexToDecimal(num string) int {
+	result := 0
+	//42 (hex) yields 66
+	for i := 0; i <= len(num)-1; i++ {
+		result *= 16
+
+		result += int(num[i]-'0')
+	}
+
+	return result
+}
+
+func binaryToDecimal(num string) int {
+	result := 0
+
+	for _,v := range num {
+		result *= 2
+
+		result += int(v-'0')
+	}
+	return result
+}
 
 func main() {
-	fmt.Println(readFromCLI())
-	fmt.Println(correctText())
+	readFromCLI()
+	correctText()
 }
