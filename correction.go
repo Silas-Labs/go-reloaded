@@ -5,7 +5,9 @@ import (
 	"fmt"
 )
 
-func correctText() string{
+var textToFormat string
+
+func readFromCLI() string{
 	args := os.Args[1:]
 
 	//Check arguments length if 2
@@ -31,30 +33,34 @@ func correctText() string{
 	fileContent := make([]byte, fileSize)
 	file.Read(fileContent)
 	file.Close()
+	
+	textToFormat= string(fileContent)
 
+	return textToFormat
+}
+
+func correctText() string{
+	
 	correctedText := ""
-	textToFormat := string(fileContent)
+	
+	startPoint := 0
 
-
-
-	for x:=0;x<len(textToFormat);x++{
+	for x:=startPoint;x<len(textToFormat);x++{
 		if textToFormat[x] == '(' && textToFormat[x+1] == 'c' && textToFormat[x+2] == 'a' &&  textToFormat[x+3] == 'p'{
 			if textToFormat[x+4] == ')' {
-				fmt.Println(string(textToFormat[:x-1]))
-				
+				correctedText+=capitalizeFirstLetter(string(textToFormat[startPoint:x-1]))
+				startPoint = x+5
+				correctedText+=textToFormat[startPoint:]
 
 			} else if textToFormat[x+3] == ',' {
-				
+				continue
 			}
-			fmt.Print(" ")
-		}else {
-			correctedText += string(textToFormat[x])
 		}
+
 	}
 	
 	
-	fmt.Println(correctedText)
-	return "Silas"
+	return correctedText
 }
 
 func capitalizeFirstLetter(word string) string {
@@ -78,3 +84,8 @@ func lowerFirstLetter(word string) string {
 
 	return string(firstLetter)+restOfWord
 } 
+
+func main() {
+	fmt.Println(readFromCLI())
+	fmt.Println(correctText())
+}
