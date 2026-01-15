@@ -4,6 +4,7 @@ import (
 	"os"
 	"strings"
 	"regexp"
+	"fmt"
 )
 
 var textToFormat string
@@ -60,16 +61,21 @@ func correctText()  {
 			x=x+1
 
 		} else if fields[x+1] == "(hex)"{
-			print(hexToDecimal(fields[x]))
-
-
-		} else if fields[x+1] == "(bin)"{
-			print(binaryToDecimal(fields[x]))
+			catted+=fmt.Sprintf("%d",hexToDecimal(fields[x]))+" "
+			x=x+1
 			
 
+		} else if fields[x+1] == "(bin)"{
+			catted+=fmt.Sprintf("%d",binaryToDecimal(fields[x]))+" "
+			x=x+1
 		}else {
+			if x == len(fields)-2 {
+			catted += fields[len(fields)-1]
+		}else{
 			catted += fields[x] +" "
 		}
+		}
+		
 	}
 	println(catted)
 }
