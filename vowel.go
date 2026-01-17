@@ -46,7 +46,7 @@ func vowelCorrect(text string) string {
 					textFields[i+1][0] != 'I' ||
 					textFields[i+1][0] != 'O' ||
 					textFields[i+1][0] != 'U' {
-					textFields[i] = "a"
+					textFields[i] = "an"
 				}
 			}
 		}
