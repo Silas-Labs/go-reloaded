@@ -159,7 +159,6 @@ func tagProcessor(text string) string {
 
 	return punctuationFormatter(result)
 }
-
 func punctuationFormatter(tokens []string) string {
 	if len(tokens) == 0 {
 		return ""
@@ -168,15 +167,13 @@ func punctuationFormatter(tokens []string) string {
 	result := ""
 	inQuotes := false
 
-	for _, tok := range tokens {
-		// Opening or closing quote
+	for i, tok := range tokens {
+		// Handle quotes
 		if tok == `"` || tok == `'` {
 			if inQuotes {
-				// closing quote: attach directly to previous
 				result += tok
 				inQuotes = false
 			} else {
-				// opening quote: attach to next word (no space before)
 				if len(result) > 0 && result[len(result)-1] != ' ' {
 					result += " "
 				}
@@ -186,25 +183,88 @@ func punctuationFormatter(tokens []string) string {
 			continue
 		}
 
-		// Punctuation (excluding quotes)
+		// Handle punctuation
 		if isPunctuation(tok) {
+			// Remove any trailing space before punctuation
+			if len(result) > 0 && result[len(result)-1] == ' ' {
+				result = result[:len(result)-1]
+			}
+
+			// Attach punctuation directly
 			result += tok
+
+			// Add space after punctuation if it's not the last token
+			if i < len(tokens)-1 {
+				result += " "
+			}
 			continue
 		}
 
-		// Regular word
-		if len(result) > 0 && result[len(result)-1] != '"' && result[len(result)-1] != '\'' {
-			result += " "
+		// Normal word
+		if len(result) > 0 {
+			last := result[len(result)-1]
+			// Add space before word if previous char is not space or opening quote
+			if last != ' ' && last != '"' && last != '\'' {
+				result += " "
+			}
 		}
+
 		result += tok
 	}
 
-	return result
+	return cleanText(result)
 }
 
 func isPunctuation(s string) bool {
 	switch s {
 	case ",", ".", "?", "!", ":", ";":
+		return true
+	default:
+		return false
+	}
+}
+
+
+func cleanText(s string) string {
+	var result []rune
+	space := false
+
+	for _, r := range s {
+		// If punctuation: remove space before it
+		if isPunctuationRune(r) {
+			if len(result) > 0 && result[len(result)-1] == ' ' {
+				result = result[:len(result)-1]
+			}
+			result = append(result, r, ' ')
+			space = true
+			continue
+		}
+
+		// Handle spaces
+		if r == ' ' {
+			if !space {
+				result = append(result, ' ')
+				space = true
+			}
+			continue
+		}
+
+		// Normal character
+		result = append(result, r)
+		space = false
+	}
+
+	// Remove trailing space
+	if len(result) > 0 && result[len(result)-1] == ' ' {
+		result = result[:len(result)-1]
+	}
+
+	return string(result)
+}
+
+func isPunctuationRune(r rune) bool {
+	switch r {
+	case ',', '.', '?', '!', ':', ';':
 		return true
 	default:
 		return false
