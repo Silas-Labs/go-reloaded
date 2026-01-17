@@ -1,7 +1,9 @@
 package main
 
 import "os"
-var OUTPUTFILE  =""
+
+var OUTPUTFILE = ""
+
 func readFromCLI() string {
 	args := os.Args[1:]
 
