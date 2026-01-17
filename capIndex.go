@@ -1,12 +1,10 @@
 package main
 
 import (
-	"fmt"
-	"regexp"
 	"strconv"
 	"strings"
 )
-
+/*
 func correctText() {
 	fields := strings.Fields(textToFormat)
 	testSlice := []string{}
@@ -81,3 +79,136 @@ func correctText() {
 	}
 	fmt.Println(strings.Join(testSlice, " "))
 }
+*/
+func tagProcessor(text string) string{
+	fields := strings.Fields(text)
+	result := []string{}
+
+	for i := 0; i < len(fields); i++ {
+		v := fields[i]
+
+		// Single-word modifiers
+		switch v {
+		case "(cap)":
+			if len(result) > 0 {
+				result[len(result)-1] = capitalizeFirstLetter(result[len(result)-1])
+			}
+			continue
+
+		case "(up)":
+			if len(result) > 0 {
+				result[len(result)-1] = toUpper(result[len(result)-1])
+			}
+			continue
+
+		case "(low)":
+			if len(result) > 0 {
+				result[len(result)-1] = toLower(result[len(result)-1])
+			}
+			continue
+
+		case "(bin)":
+			if len(result) > 0 {
+				result[len(result)-1] = strconv.Itoa(binaryToDecimal(result[len(result)-1]))
+			}
+			continue
+		
+
+		case "(hex)":
+			if len(result) > 0 {
+				result[len(result)-1] = strconv.Itoa(hexToDecimal(result[len(result)-1]))
+			}
+			continue
+		}
+
+		// Range modifiers: (cap, N), (up, N), (low, N)
+		if strings.HasPrefix(v, "(") && strings.HasSuffix(v, ",") && i+1 < len(fields) {
+
+			tag := strings.TrimSuffix(strings.TrimPrefix(v, "("), ",")
+
+			switch tag {
+			case "cap", "up", "low":
+				next := fields[i+1]
+
+				if strings.HasSuffix(next, ")") {
+					nStr := strings.TrimSuffix(next, ")")
+					n, err := strconv.Atoi(nStr)
+
+					if err == nil && n > 0 && len(result) > 0 {
+						for j := len(result) - 1; j >= 0 && n > 0; j-- {
+							switch tag {
+							case "cap":
+								result[j] = capitalizeFirstLetter(result[j])
+							case "up":
+								result[j] = toUpper(result[j])
+							case "low":
+								result[j] = toLower(result[j])
+							}
+							n--
+						}
+						i++ // consume number token
+						continue
+					}
+				}
+			}
+		}
+
+		// Normal word
+		result = append(result, v)
+	}
+
+	return punctuationFormatter(result)
+}
+
+func punctuationFormatter(tokens []string) string {
+	if len(tokens) == 0 {
+		return ""
+	}
+
+	result := ""
+	inQuotes := false
+
+	for _, tok := range tokens {
+		// Opening or closing quote
+		if tok == `"` || tok == `'` {
+			if inQuotes {
+				// closing quote: attach directly to previous
+				result += tok
+				inQuotes = false
+			} else {
+				// opening quote: attach to next word (no space before)
+				if len(result) > 0 && result[len(result)-1] != ' ' {
+					result += " "
+				}
+				result += tok
+				inQuotes = true
+			}
+			continue
+		}
+
+		// Punctuation (excluding quotes)
+		if isPunctuation(tok) {
+			result += tok
+			continue
+		}
+
+		// Regular word
+		if len(result) > 0 && result[len(result)-1] != '"' && result[len(result)-1] != '\'' {
+			result += " "
+		}
+		result += tok
+	}
+
+	return result
+}
+
+func isPunctuation(s string) bool {
+	switch s {
+	case ",", ".", "?", "!", ":", ";":
+		return true
+	default:
+		return false
+	}
+}
+
+

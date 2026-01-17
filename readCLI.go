@@ -1,18 +1,15 @@
 package main
 
 import "os"
-
+var OUTPUTFILE  =""
 func readFromCLI() string {
 	args := os.Args[1:]
 
 	//Check arguments length if 2
-	if len(args) <= 1 {
-		return "Too few arguments"
+	if len(args) != 2 {
+		return "Check arguments and try again"
 	}
-	if len(args) >= 3 {
-		return "Too many arguments"
-	}
-
+	OUTPUTFILE = args[1]
 	//Check for valid input file / open input file
 	file, err := os.Open(args[0])
 	if err != nil {
@@ -29,7 +26,11 @@ func readFromCLI() string {
 	file.Read(fileContent)
 	file.Close()
 
-	textToFormat = string(fileContent)
+	textToFormat := string(fileContent)
 
 	return textToFormat
+}
+
+func GetOutputFile() {
+
 }
