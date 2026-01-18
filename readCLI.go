@@ -1,6 +1,10 @@
 package main
 
-import "os"
+import (
+	"os"
+	"regexp"
+	"strings"
+)
 
 var OUTPUTFILE = ""
 
@@ -33,6 +37,32 @@ func readFromCLI() string {
 	return textToFormat
 }
 
-func GetOutputFile() {
+func CleanString(input string) string {
 
+	var (
+	reMultiSpace = regexp.MustCompile(`\s+`)
+	// Fixes punctuation: ensures space AFTER, but allows logic to remove it later if needed
+	rePunct = regexp.MustCompile(`\s*([,.!?;:])\s*`)
+	// Fixes Opening Quotes: Ensures space BEFORE, but NO space AFTER
+	reOpenQuote = regexp.MustCompile(`\s*(["'])\s+`)
+	// Fixes Closing Quotes: Ensures NO space BEFORE
+	reCloseQuote = regexp.MustCompile(`\s+([,.!?;:])?\s*(["'])`)
+)
+
+	// 1. Collapse all whitespace
+	res := reMultiSpace.ReplaceAllString(input, " ")
+
+	// 2. Fix general punctuation (e.g., "Wilson: '" -> "Wilson: '")
+	res = rePunct.ReplaceAllString(res, "$1 ")
+
+	// 3. Handle opening quotes (Remove space after: ' I am -> 'I am)
+	// We look for a quote preceded by a space and followed by a space
+	res = reOpenQuote.ReplaceAllString(res, " $1")
+
+	// 4. Handle closing quotes (Remove space before: raincoat . ' -> raincoat.')
+	// This ensures the punctuation and quote are flush
+	res = reCloseQuote.ReplaceAllString(res, "$1$2")
+
+	return strings.TrimSpace(res)
 }
+

@@ -212,7 +212,7 @@ func punctuationFormatter(tokens []string) string {
 		result += tok
 	}
 
-	return cleanText(result)
+	return result
 }
 
 func isPunctuation(s string) bool {

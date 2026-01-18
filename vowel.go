@@ -49,7 +49,38 @@ func vowelCorrect(text string) string {
 					textFields[i] = "an"
 				}
 			}
+		}else if v == "An" {
+			if i+1 < len(textFields) {
+				if textFields[i+1][0] != 'a' ||
+					textFields[i+1][0] != 'e' ||
+					textFields[i+1][0] != 'i' ||
+					textFields[i+1][0] != 'o' ||
+					textFields[i+1][0] != 'u' ||
+					textFields[i+1][0] != 'A' ||
+					textFields[i+1][0] != 'E' ||
+					textFields[i+1][0] != 'I' ||
+					textFields[i+1][0] != 'O' ||
+					textFields[i+1][0] != 'U' {
+					textFields[i] = "An"
+				}
+			}
+		}  else if v == "A" {
+			if i+1 < len(textFields) {
+				if textFields[i+1][0] != 'a' ||
+					textFields[i+1][0] != 'e' ||
+					textFields[i+1][0] != 'i' ||
+					textFields[i+1][0] != 'o' ||
+					textFields[i+1][0] != 'u' ||
+					textFields[i+1][0] != 'A' ||
+					textFields[i+1][0] != 'E' ||
+					textFields[i+1][0] != 'I' ||
+					textFields[i+1][0] != 'O' ||
+					textFields[i+1][0] != 'U' {
+					textFields[i] = "An"
+				}
+			}
 		}
 	}
 	return strings.Join(textFields, " ")
 }
+
